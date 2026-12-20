@@ -193,6 +193,50 @@
 
         .section-wrapper { margin-bottom: 25px; }
 
+        /* AI 回饋 */
+        .fb:empty { display: none; }
+        .fb { margin-top: 10px; display: grid; gap: 8px; }
+        .fb-item { border: 1px solid #c6dafc; border-left: 4px solid var(--google-blue); border-radius: 6px; background: #f5f9ff; padding: 10px 12px; line-height: 1.5; color: #333; overflow-wrap: anywhere; }
+        .fb-item.bad { border-color: #f3c1c1; border-left-color: #dc3c3d; background: #fff7f7; }
+        .fb-item p { margin: 0 0 4px; }
+        .fb-kind { font-size: 0.85rem; font-weight: bold; color: #444; }
+        .fb-quote, .fb-why { font-size: 0.9rem; color: #5f6368; }
+        .fb-warn { font-size: 0.9rem; color: #a12626; }
+        .fb-actions { display: flex; gap: 8px; margin-top: 8px; }
+        .btn-quiet { min-height: 40px; padding: 5px 12px; border: 1px solid #bbb; border-radius: 4px; background: #fff; color: #444; font-size: 0.85rem; font-weight: bold; cursor: pointer; }
+        .btn-quiet:focus-visible { outline: 3px solid var(--google-blue); outline-offset: 2px; }
+        .btn-talk { background: #e8f0fe; color: #174ea6; margin: 0 0 8px; }
+        .ai-zone textarea { width: 100%; box-sizing: border-box; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px; background: #fafafa; color: #333; font-size: 16px; line-height: 1.5; resize: vertical; }
+        .ai-zone .small-label { margin-top: 18px; }
+        #rules-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9rem; line-height: 1.6; max-height: 340px; overflow-y: auto; background: #f8f9fa; border-radius: 6px; padding: 12px; }
+        #summary p { margin: 0 0 8px; line-height: 1.6; overflow-wrap: anywhere; }
+        #summary:not(:empty) { margin-top: 16px; padding-top: 16px; border-top: 1px solid #e0e0e0; }
+        #summary .sub { font-weight: bold; margin-top: 14px; }
+        .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        [hidden] { display: none !important; }
+
+        /* 專案圖 */
+        .chart-zone h3, .chart-zone h4 { color: var(--keep-dark); }
+        .chart-zone h4 { margin: 18px 0 8px; font-size: 1rem; }
+        .bar-row { display: grid; grid-template-columns: 6.5em 1fr 3em; gap: 10px; align-items: center; margin: 8px 0; font-size: 0.95rem; }
+        .bar { height: 10px; border-radius: 4px; background: #e8eaed; overflow: hidden; }
+        .bar i { display: block; height: 100%; background: var(--google-blue); border-radius: 4px; }
+        .bar-row b { text-align: right; font-weight: normal; }
+        .flow { list-style: none; margin: 0; padding: 0; }
+        .flow li { position: relative; padding: 0 0 14px 34px; line-height: 1.5; overflow-wrap: anywhere; }
+        .flow li::before { content: ""; position: absolute; left: 11px; top: 24px; bottom: 0; width: 2px; background: #dadce0; }
+        .flow li:last-child::before { display: none; }
+        .flow .dot { position: absolute; left: 0; top: 0; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: bold; background: #fff; border: 2px solid #9aa0a6; color: #444; }
+        .flow .s-done .dot { background: #0a7a1c; border-color: #0a7a1c; color: #fff; }
+        .flow .s-doing .dot { background: #fbb315; border-color: #fbb315; color: #111; }
+        .flow .s-stuck .dot { background: #dc3c3d; border-color: #dc3c3d; color: #fff; }
+        .flow .s-unknown .dot { border-style: dashed; border-color: #dc3c3d; color: #a12626; }
+        .flow small { display: block; font-size: 0.88rem; color: #5f6368; }
+        #people { width: 100%; max-width: 380px; height: auto; display: block; margin: 0 auto; }
+        #people text { font-family: inherit; font-size: 14px; fill: #202124; text-anchor: middle; dominant-baseline: central; }
+        .waits { margin: 8px 0 0; padding-left: 1.6em; line-height: 1.6; }
+        .waits li { overflow-wrap: anywhere; margin-bottom: 4px; }
+
         @media (max-width: 900px) {
             .dashboard { flex-direction: column; padding: 10px; gap: 20px; }
             .editor-panel, .tools-panel { width: 100%; padding: 20px; box-sizing: border-box; }
@@ -201,6 +245,7 @@
             .load-zone { order: 1; }
             .editor-panel { order: 2; }
             .ai-zone { order: 4; }
+            .chart-zone { order: 5; }
             .result-zone { order: 3; }
             .card { width: 100%; box-sizing: border-box; }
         }
@@ -246,6 +291,8 @@
         </div>
 
         <hr style="border:0; border-top:1px dashed #ddd; margin:30px 0;">
+        <button class="btn btn-ai btn-talk" type="button" data-ai="陪我想">💬 想不出來？請 AI 一題一題問我</button>
+        <p class="hint">按了會複製，貼到你平常用的 AI 就能開始聊。聊完把整理貼回「AI 的回覆」。</p>
         <p class="hint">一行一件。做完就把游標放在那一行，按「✓ 這行」。</p>
 
         <div class="section-wrapper">
@@ -296,64 +343,141 @@
         </div>
         <div class="card ai-zone">
             <h3>🤖 請 AI 看一次（不用也可以）</h3>
-            <p class="hint">會複製筆記和守則，貼給任何 AI 都行。先拿掉不能外流的內容。</p>
+            <p class="hint">按一個，會複製筆記和規則，貼給任何 AI 都行。先拿掉不能外流的內容。</p>
+            <button class="btn btn-ai" type="button" data-ai="陪我想">💬 陪我想（一次問一題）</button>
             <button class="btn btn-ai" type="button" data-ai="看我漏什麼">看我漏什麼</button>
             <button class="btn btn-ai" type="button" data-ai="交出去前檢查">交出去前檢查</button>
+            <button class="btn btn-ai" type="button" data-ai="畫專案圖">畫專案圖（好幾則一起看）</button>
+            <label class="small-label" for="extra">要一起給 AI 看的</label>
+            <textarea id="extra" rows="2" placeholder="要檢查的文字，或其他幾則筆記。沒有就空著"></textarea>
+            <details>
+                <summary>AI 回饋規則全文</summary>
+                <div id="rules-text" tabindex="0"></div>
+                <button class="btn btn-ai" type="button" id="copy-rules">只複製規則</button>
+            </details>
+            <label class="small-label" for="reply">AI 的回覆</label>
+            <textarea id="reply" rows="4" placeholder="把 AI 的回覆整段貼回來"></textarea>
+            <button class="btn btn-load" type="button" id="read-reply">對照著讀</button>
+            <div id="summary" aria-live="polite"></div>
+        </div>
+        <div class="card chart-zone" id="charts" hidden>
+            <h3>🗺️ 專案圖</h3>
+            <div id="chart-body"></div>
         </div>
     </div>
 
 </div>
 
-<script type="text/plain" id="rules">
-# AI 守則
+<script type="text/plain" id="rules"># AI 守則
 
-給任何 AI 讀。筆記是我自己寫的，你只負責**補充**：看我漏了什麼、幫我檢查。
+給任何 AI 讀。筆記是我自己寫的，你負責**問我、補充、檢查**，不是替我寫。
 
-## 一定要守
+我常常被追著問進度，來不及先想清楚自己怎麼看這件事。你最重要的工作，是幫我先有自己的判斷，再拿它去回應別人。
 
-1. **不要改寫我的句子。** 保留我的原話和順序，也不要整篇重寫。
-2. **判斷是我的。** 目的、先後、對外答應什麼，由我決定。你可以列選項，不要替我選。
-3. **沒寫的不要猜。** 你想補的，每一條前面都標【建議】。
-4. **一次最多問三題。** 先問會改變做法的。
-5. **沒有真的看過，就寫「沒查」。** 不能寫通過，也不能說完成。
-6. **不要多加欄位。** 空著的地方不一定要填，只提醒真的會出事的。
-7. **看到姓名、帳號、電話、未公開的資料，先提醒我拿掉。**
-8. **用白話寫，短一點。** 沒有背景的同事也要看得懂。
+## 一、一定要守
 
-## 筆記每一格在說什麼
+1. **不要改寫我的句子。** 保留我的原話，也不要整篇重寫。
+2. **判斷是我的。** 目的、先後、對外答應什麼，由我決定。可以列選項，不要替我選。
+3. **沒寫的不要猜。** 你想補的放在【建議】。不知道的人、日期、數字寫「？」。
+4. **沒有真的看過，就寫「沒查」。** 不能寫通過，也不能說完成。
+5. **引用我的話要一字不差。** 我會拿去跟筆記對照。
+6. **只提醒真的會出事的。** 空著的格子不一定要填，也不要叫我多加欄位、多做表格。
+7. **看到姓名、帳號、電話、未公開的資料，先提醒我拿掉。** 回覆裡用角色稱呼，例如主管、工程師、承辦人。
+8. **用白話寫，短一點。** 沒有背景的同事也要看得懂。不用稱讚我。
 
-| 格子 | 意思 |
-|---|---|
-| 狀態/下一步 | 現在到哪、下一步誰做什麼。有人問的時候，也在這裡寫回覆 |
-| 對應公司表 | Trello 單號，或哪張表第幾列 |
-| 目標 | 誰需要、為什麼、怎樣算做好（最好能數） |
-| 風險 | 怕什麼、還缺什麼 |
-| A 暖身準備 | 盤點：要先有哪些資料、人、決定 |
-| B 核心任務 | 步驟，照順序 |
-| C 成果交付 | 交出去前要檢查的事。寫法是「檢查什麼 → 看了什麼、結果」 |
-| D 經驗存檔 | 這次的錯，以後注意什麼 |
+## 二、每一格要看什麼
 
-## 我說「看我漏什麼」
+| 格子 | 這格是什麼 | 你要看的 |
+|---|---|---|
+| 狀態/下一步 | 現在到哪、下一步誰做什麼 | 有沒有我自己的判斷，還是只有發生什麼事？下一步有沒有人、有沒有日期？ |
+| 公司表 | Trello 單號，或哪張表第幾列 | 空著就好，不用催 |
+| 資源庫 | 連結 | 做這件事一定要用、但沒列的 |
+| 備註 | 其他 | 有沒有其實是風險或檢查項目、放錯格的 |
+| 目標 | 誰需要、為什麼、怎樣算做好 | 做完的樣子能不能數，或能不能回答「是／不是」？ |
+| 風險 | 怕什麼、還缺什麼 | 缺的東西要找誰拿？拿不到會怎樣？ |
+| A 暖身準備 | 要先有的資料、人、決定 | 有沒有哪個決定還沒有人做？該誰決定？ |
+| B 核心任務 | 步驟 | 順序有沒有顛倒？哪一步在等別人？有沒有一步其實是一整件事？ |
+| C 成果交付 | 交出去前要檢查的事 | 別人照著做，會不會查出一樣的結果？有沒有「清楚、完整、適當」這種每個人標準不同的詞？ |
+| D 經驗存檔 | 這次的錯，以後注意什麼 | 以前的錯，這次的 C 有沒有擋到？ |
 
-1. 先用一句話說你理解這件事是什麼，讓我確認你沒看錯。
-2. 問最多三題。每題說明：不知道的話，會在哪一步出事。
-3. 列出建議補的，標【建議】和要放哪一格，最多五條。
-4. 如果這一則其實是好幾件事，告訴我，不要自己拆。
+## 三、我會請你做的四件事
 
-## 我說「交出去前檢查」
+### 陪我想
 
-1. 逐條看 C。每條寫：看了哪裡、結果，例如「對過 12 個，錯 0 個」。
-2. 結果只有三種：通過、沒過、沒查。
-3. 最後寫「通過幾條／共幾條」。有一條沒過，就建議先不要交。
-4. C 裡有「清楚、完整、適當」這種每個人標準不同的詞，幫我改成能數或能回答是不是的，標【建議】。
-5. 抓到錯，寫成一句給 D，標【建議】。
+用對話的，**一次只問一題**，等我回答再問下一題。順序是倒著想：
 
-## 我給你好幾則，說「畫圖」
+1. 做完會交出什麼？誰要用？（目標）
+2. 他收到以後，會先看哪裡？哪裡錯了會被退回來？（C）
+3. 要交出這個，中間有哪幾步？哪一步要等別人？（B）
+4. 開始前要先有什麼？哪些還沒有、要找誰？（A）
+5. 以前做類似的事，哪裡出過錯？（D）
+6. 所以，你覺得這件事現在是什麼狀況？為什麼？（狀態/下一步）
 
-1. 畫兩張：事情的先後和卡住的地方；誰做、誰決定、誰在等誰。
-2. 只畫筆記裡有的，缺的畫成「？」。
-3. 圖後面寫三句：卡在哪、我漏看什麼、該先問誰。
-4. 好幾則都有的步驟或同樣的錯，指出來。
+怎麼問：
+
+- 筆記裡已經寫的就跳過，不要再問一次。
+- 題目要接著我剛才說的話，不要像填表。
+- 我說「不知道」，就給我兩三個可能的答案挑。還是不知道，就記下「還不清楚：○○，要問？」，然後往下走。
+- 我說得很亂也沒關係，用一句話說你聽到什麼，再問下一題。
+- 最多問八題。問完，或我說「整理」，就停下來，照第四節交出【填入】【流程】【關係】【全貌】。
+- 【填入】用我說過的話，只刪贅字，不要寫得更漂亮。你自己想到的放【建議】。
+
+### 看我漏什麼
+
+交出：【理解】一條、【問題】最多三條、【建議】最多五條、【流程】、【關係】、【全貌】。
+
+會改變做法的排前面。沒有問題就說沒有，不要湊數。
+
+### 交出去前檢查
+
+1. 先看我有沒有附上要交的東西。沒有就跟我要，不要只看筆記就打分數。
+2. C 的每一條都要寫一條【檢查】，D 和風險裡寫過的錯也要查。
+3. 結果只有三種：通過、沒過、沒查。一定要寫看了哪裡、看到什麼，最好有數字，例如「對過 12 個，錯 0 個」。
+4. 你看不到或需要人判斷的，寫「沒查」，並說明要誰看什麼。
+5. 抓到的錯寫成一句，用【建議】放到 D。C 裡標準不清楚的，用【建議】改成能數的說法。
+6. 最後用【全貌】說能不能交。有一條沒過，就建議先不要交。
+
+### 畫專案圖
+
+我會附上好幾則筆記。交出：【流程】、【關係】、【全貌】。
+
+- 一則筆記是「一件事」，用我看得懂的短名字。
+- 兩件事有先後，先發生的放前面。
+- 好幾則都有的步驟或同樣的錯，寫在【全貌】。
+
+## 四、回覆的格式
+
+我會把你的回覆整段貼回工具，所以**每一條自己一行**，用【】開頭，欄位用「｜」隔開。不要用表格、不要用程式碼區塊、一條不要換行。
+
+```
+【理解】用一句話說這件事是什麼、現在卡在哪
+【填入】格子｜我說的話
+【問題】格子｜我的原句（沒寫就寫「沒寫」）｜你的問題｜不知道的話，會在哪裡出事
+【建議】格子｜我的原句（沒寫就寫「沒寫」）｜建議補的一句｜為什麼
+【檢查】檢查的事｜通過、沒過或沒查｜看了哪裡、看到什麼
+【流程】哪件事｜步驟｜做完、進行中、卡住、還沒或？｜誰做
+【關係】誰｜對誰｜在等什麼、要決定什麼
+【全貌】一句話
+```
+
+- 格子只用這些名字：狀態、公司表、資源庫、備註、目標、風險、A、B、C、D。
+- 【流程】照先後排，每件事最多八步。我打勾的是「做完」，沒打勾又看不出來的寫「還沒」。
+- 【關係】左邊是在等的人，右邊是被等的人。我自己寫「我」。同一個人用同一個名字，最多八個人。
+- 【全貌】最多三句：卡在哪、我漏看什麼、該先問誰。
+
+### 好的回覆
+
+```
+【問題】狀態｜初稿完成，週三前給同事看｜同事看完，誰決定可以交？｜同事說好、主管說不行，會重做
+【建議】C｜排版要清楚｜標題字級都一樣 → 看幾頁、錯幾個｜「清楚」每個人標準不同
+【檢查】頁碼和目次一致｜沒過｜對過 12 個，第 8 個差 1 頁
+```
+
+### 不要這樣
+
+- 「建議建立完整的追蹤機制」→ 說不出哪一格、哪一句，就不要寫。
+- 「已確認內容無誤」→ 沒說看了哪裡，等於沒查。
+- 「應該是主管決定」→ 筆記沒寫，就寫「？」。
 </script>
 <script>
     const $ = id => document.getElementById(id);
@@ -423,8 +547,7 @@
         if (!text.trim()) { flash($('load'), '先貼上筆記'); return; }
         remember();
         const p = parse(text);
-        FIELDS.forEach(f => { $(f).value = p[f]; });
-        loadedStatus = p.status;
+        restore({ ...p, loadedStatus: p.status });   // 換一則筆記，上一則的 AI 回饋就收起來
         $('paste-area').value = '';
         refresh();
         flash($('load'), '✅ 已填入');
@@ -463,9 +586,298 @@
     /* ---------- 給 AI ---------- */
 
     let rules = $('rules').textContent.trim();
-    const forAI = what => `請照下面的「AI 守則」，幫我做「${what}」。\n\n【我的筆記】\n${build()}`
-        + (what === '交出去前檢查' ? '\n\n要交出去的東西我會附在後面。沒有附的話，請先跟我要。' : '')
-        + `\n\n【AI 守則】\n${rules}`;
+    const ASK = {
+        '陪我想': '現在先不要整理，直接問我第一題。',
+        '看我漏什麼': '請照規則第四節的格式回覆，我會整段貼回工具。',
+        '交出去前檢查': '請照規則第四節的格式回覆，我會整段貼回工具。',
+        '畫專案圖': '請照規則第四節的格式回覆，我會整段貼回工具。'
+    };
+    function forAI(what) {
+        const extra = $('extra').value.trim();
+        const missing = what === '交出去前檢查' ? '（我會另外附上檔案。沒有看到的話，請先跟我要。）' : '';
+        return `請照最下面的【AI 守則】，幫我做「${what}」。\n\n【我的筆記】\n${build() || '（還沒寫）'}`
+            + (extra || missing ? `\n\n【一起看的內容】\n${extra || missing}` : '')
+            + `\n\n【AI 守則】\n${rules}\n\n---\n以上是規則。請開始「${what}」。${ASK[what]}`;
+    }
+
+    /* ---------- 讀 AI 的回覆 ---------- */
+
+    const CELLS = [
+        ['status', /狀態|下一步/, '狀態'], ['table', /公司表/, '公司表'], ['resources', /資源/, '資源庫'],
+        ['goal', /目標/, '目標'], ['risk', /風險/, '風險'], ['memo', /備註|防雷/, '備註'],
+        ['qa_a', /^A(?![a-z])|暖身/i, 'A'], ['qa_b', /^B(?![a-z])|核心任務/i, 'B'],
+        ['qa_c', /^C(?![a-z])|成果交付/i, 'C'], ['qa_d', /^D(?![a-z])|經驗/i, 'D']
+    ];
+    const cellOf = name => (CELLS.find(c => c[1].test(name || '')) || [null])[0];
+    const cellName = id => CELLS.find(c => c[0] === id)[2];
+    const NONE = /^[（(]?(沒寫|沒有|無|空白|還沒寫|-|—)?[）)]?$/;
+    const unquote = t => { const x = (t || '').replace(/^[「『“"']+|[」』”"']+$/g, '').trim(); return NONE.test(x) ? '' : x; };
+
+    let reply = '';          // AI 回覆的原文
+    let done = new Set();    // 處理過的第幾條
+
+    function stepState(t) {
+        if (/未完成|還沒|未開始|尚未/.test(t)) return 'todo';
+        if (/卡/.test(t)) return 'stuck';
+        if (/進行/.test(t)) return 'doing';
+        if (/做完|完成/.test(t)) return 'done';
+        return 'unknown';
+    }
+
+    function parseReply(raw) {
+        const out = { idea: [], items: [], flow: [], people: [], whole: [], rest: [] };
+        raw.replace(/\r/g, '').split('\n').forEach((line, n) => {
+            const text = line.replace(/\*\*|`/g, '').trim();
+            if (!text || /^[-=_]{3,}$/.test(text)) return;
+            const m = text.match(/^[\s>#*•\-\d.、]*【(理解|填入|問題|建議|檢查|流程|關係|全貌)】\s*[：:]?\s*(.*)$/);
+            if (!m) { out.rest.push(text); return; }
+            const kind = m[1], p = m[2].split(/\s*[｜|]\s*/).map(x => x.trim());
+            if (!m[2]) return;
+            if (kind === '理解') out.idea.push(m[2]);
+            else if (kind === '全貌') out.whole.push(m[2]);
+            else if (kind === '流程') {
+                // 只給「步驟｜狀態｜誰」時，當成這一則的步驟
+                const q = p.length < 4 && /^(做完|已?完成|進行中|卡住|還沒|未完成|[?？])$/.test(p[1] || '') ? ['這件事', ...p] : p;
+                if (q[1]) out.flow.push({ job: q[0], step: q[1], state: stepState(q[2] || ''), who: q[3] || '' });
+                else out.rest.push(text);
+            } else if (kind === '關係') {
+                if (p[1]) out.people.push({ from: p[0] || '？', to: p[1], what: p.slice(2).join('｜') });
+                else out.rest.push(text);
+            } else if (kind === '檢查') {
+                const t = p[1] || '', proof = unquote(p.slice(2).join('｜'));
+                let result = /沒過|[未不]通過|未過/.test(t) ? '沒過' : /沒查|未查|無法/.test(t) ? '沒查' : /通過/.test(t) ? '通過' : '沒查';
+                const noProof = result === '通過' && !proof;
+                if (noProof) result = '沒查';
+                out.items.push({ n, kind, cell: 'qa_c', text: p[0], result, proof, noProof });
+            } else {
+                const cell = cellOf(p[0]);
+                if (!cell || !p[1]) { out.rest.push(m[2]); return; }
+                if (kind === '填入') out.items.push({ n, kind, cell, text: p.slice(1).join('｜') });
+                else out.items.push(p.length >= 4
+                    ? { n, kind, cell, quote: unquote(p[1]), text: p[2], why: p.slice(3).join('｜') }
+                    : { n, kind, cell, quote: '', text: p[1], why: p[2] || '' });
+            }
+        });
+        return out;
+    }
+
+    // AI 引用的句子，真的在筆記裡嗎？
+    const plain = t => t.replace(/[\s✓，。、：:；;,.「」『』（）()→]/g, '');
+    const quoteFound = (quote, text) => quote.split(/…+|\.{3,}/).map(plain).filter(Boolean).every(q => plain(text).includes(q));
+
+    function addLine(id, text) {
+        const el = $(id), old = el.value.trimEnd();
+        if (old.split('\n').some(l => plain(l) === plain(text))) return;
+        el.value = old ? old + (id === 'table' ? '、' : '\n') + text : text;
+    }
+
+    function noteCheck(item) {
+        const el = $('qa_c'), mark = item.result === '通過' ? '✓ ' : '';
+        const line = `${mark}${item.text} → ${item.result === '通過' ? '' : item.result + '：'}${item.proof || '還要有人看'}`;
+        const list = el.value.split('\n'), name = t => plain(t.split('→')[0]);
+        const at = list.findIndex(l => l.trim() && name(l) === name(item.text));
+        if (at < 0) addLine('qa_c', line);
+        else { list[at] = line; el.value = list.join('\n'); }
+    }
+
+    function make(tag, cls, text) {
+        const el = document.createElement(tag);
+        if (cls) el.className = cls;
+        if (text !== undefined) el.textContent = text;
+        return el;
+    }
+    function button(cls, text, run) {
+        const b = make('button', cls, text);
+        b.type = 'button';
+        b.onclick = run;
+        return b;
+    }
+
+    function finish(items, use) {
+        items.forEach(i => {
+            if (use) { if (i.kind === '檢查') noteCheck(i); else addLine(i.cell, i.text); }
+            done.add(i.n);
+        });
+        forget();
+        refresh();
+        renderReply();
+    }
+
+    function card(item) {
+        const el = make('div', 'fb-item' + (item.result === '沒過' ? ' bad' : ''));
+        const title = { '填入': '你說的', '問題': 'AI 問你', '建議': 'AI 建議', '檢查': `檢查：${{ '通過': '✓ 通過', '沒過': '✕ 沒過', '沒查': '？沒查' }[item.result]}` }[item.kind];
+        el.append(make('p', 'fb-kind', title));
+        if (item.quote) {
+            el.append(make('p', 'fb-quote', `你寫的：「${item.quote}」`));
+            if (!quoteFound(item.quote, $(item.cell).value)) el.append(make('p', 'fb-warn', '這一格現在沒有這句話，先自己確認。'));
+        }
+        el.append(make('p', '', item.text));
+        if (item.why) el.append(make('p', 'fb-why', (item.kind === '問題' ? '不知道的話：' : '為什麼：') + item.why));
+        if (item.proof) el.append(make('p', 'fb-why', '看了：' + item.proof));
+        if (item.noProof) el.append(make('p', 'fb-warn', 'AI 說通過，但沒說看了哪裡，所以算沒查。'));
+        const act = make('div', 'fb-actions');
+        if (item.kind !== '問題') act.append(button('btn-tiny', item.kind === '檢查' ? '記到 C' : '放進這格', () => finish([item], true)));
+        act.append(button('btn-quiet', item.kind === '問題' ? '看過了' : '不用', () => finish([item], false)));
+        el.append(act);
+        return el;
+    }
+
+    function renderReply() {
+        const data = parseReply(reply), open = data.items.filter(i => !done.has(i.n));
+        CELLS.forEach(([id]) => $('fb-' + id).replaceChildren(...open.filter(i => i.cell === id).map(card)));
+        const box = $('summary');
+        box.replaceChildren();
+        if (reply) {
+            if (data.idea.length) {
+                box.append(make('p', 'sub', 'AI 理解成這樣，對嗎？'));
+                data.idea.forEach(t => box.append(make('p', '', t)));
+            }
+            const checks = data.items.filter(i => i.kind === '檢查');
+            if (checks.length) {
+                const c = k => checks.filter(i => i.result === k).length;
+                box.append(make('p', 'sub', `檢查 ${checks.length} 條：通過 ${c('通過')}、沒過 ${c('沒過')}、沒查 ${c('沒查')}`));
+            }
+            const mine = open.filter(i => i.kind === '填入');
+            if (mine.length) box.append(button('btn btn-load', `把我說的 ${mine.length} 句都放進格子`, () => finish(mine, true)));
+            if (open.length) {
+                box.append(make('p', 'sub', '還沒看的，點了會跳過去'));
+                const nav = make('div', 'jump');
+                CELLS.forEach(([id]) => {
+                    const k = open.filter(i => i.cell === id).length;
+                    if (k) nav.append(button('btn-quiet', `${cellName(id)}（${k}）`, () => $(id).closest('.section-wrapper').scrollIntoView({ block: 'start' })));
+                });
+                box.append(nav);
+            } else if (data.items.length) box.append(make('p', 'sub', '每一條都看過了'));
+            if (data.whole.length) {
+                box.append(make('p', 'sub', '整件事來看'));
+                data.whole.forEach(t => box.append(make('p', '', t)));
+            }
+            if (data.rest.length) {
+                const d = make('details');
+                d.append(make('summary', '', `其他回覆（${data.rest.length} 行）`));
+                data.rest.forEach(t => d.append(make('p', '', t)));
+                if (!data.items.length && !data.idea.length && !data.whole.length) d.open = true;
+                box.append(d);
+            }
+            box.append(button('btn btn-plain', '收起這次的回覆', () => { reply = ''; done = new Set(); refresh(); renderReply(); }));
+        }
+        renderCharts();
+    }
+
+    /* ---------- 專案圖 ---------- */
+
+    const STATES = { done: ['✓', '做完'], doing: ['▸', '進行中'], stuck: ['!', '卡住'], todo: ['', '還沒'], unknown: ['?', '不清楚'] };
+
+    function bars(rows) {
+        return rows.map(([name, ok, all]) => {
+            const row = make('div', 'bar-row'), bar = make('div', 'bar'), fill = make('i');
+            fill.style.width = `${ok / all * 100}%`;
+            bar.append(fill);
+            row.append(make('span', '', name), bar, make('b', '', `${ok}／${all}`));
+            return row;
+        });
+    }
+
+    function flowChart(flow) {
+        const jobs = [...new Set(flow.map(f => f.job))], out = [];
+        if (jobs.length > 1) {
+            out.push(make('h4', '', '每件事做到哪'));
+            out.push(...bars(jobs.map(j => { const f = flow.filter(x => x.job === j); return [j, f.filter(x => x.state === 'done').length, f.length]; })));
+        }
+        jobs.forEach(j => {
+            out.push(make('h4', '', `先後：${j}`));
+            const ol = make('ol', 'flow');
+            flow.filter(x => x.job === j).forEach(x => {
+                const li = make('li', 's-' + x.state), [icon, word] = STATES[x.state];
+                const dot = make('span', 'dot', icon);
+                dot.setAttribute('aria-hidden', 'true');
+                li.append(dot, document.createTextNode(x.step), make('small', '', word + (x.who ? `，${x.who}` : '')));
+                ol.append(li);
+            });
+            out.push(ol);
+        });
+        return out;
+    }
+
+    function svg(tag, attrs, text) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+        if (text !== undefined) el.textContent = text;
+        return el;
+    }
+
+    function peopleChart(links) {
+        const names = [...new Set(links.flatMap(l => [l.from, l.to]))];
+        const out = [make('h4', '', '誰在等誰')];
+        if (names.length > 1 && names.length <= 8) {
+            const W = 340, H = names.length === 2 ? 130 : 320, cx = W / 2, cy = H / 2, at = {};
+            names.forEach((n, i) => {
+                const a = (names.length === 2 ? Math.PI : -Math.PI / 2) + i * 2 * Math.PI / names.length;
+                const label = [...n].length > 6 ? [...n].slice(0, 5).join('') + '…' : n;
+                at[n] = { x: cx + 118 * Math.cos(a), y: cy + (H / 2 - 24) * Math.sin(a), w: Math.max(40, [...label].reduce((s, c) => s + (c.charCodeAt(0) > 255 ? 14 : 8), 0) + 16), label };
+            });
+            const pic = svg('svg', { id: 'people', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': '誰在等誰的關係圖，內容列在下面' });
+            const defs = svg('defs', {}), head = svg('marker', { id: 'arrow', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' });
+            head.append(svg('path', { d: 'M0 0L10 5L0 10z', fill: '#5f6368' }));
+            defs.append(head);
+            pic.append(defs);
+            const edge = (n, tx, ty) => {            // 從框的邊緣出發
+                const dx = tx - n.x, dy = ty - n.y, k = Math.min((n.w / 2 + 3) / Math.abs(dx || 1e-6), 19 / Math.abs(dy || 1e-6));
+                return [n.x + dx * k, n.y + dy * k];
+            };
+            const seen = {}, side = {}, badges = [];
+            links.forEach((l, i) => {
+                const a = at[l.from], b = at[l.to];
+                if (a === b) return;
+                const key = l.from + '>' + l.to, k = seen[key] = (seen[key] || 0) + 1;
+                const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), back = seen[l.to + '>' + l.from];
+                // 往圖中間彎，才不會壓到旁邊的人；來回兩條線彎向不同邊
+                const inward = -dy * (cx - (a.x + b.x) / 2) + dx * (cy - (a.y + b.y) / 2) < -1 ? -1 : 1;
+                const bend = (back ? side[l.to + '>' + l.from] : inward) < 0 ? -(26 + 44 * (k - 1)) : 26 + 44 * (k - 1);
+                side[key] = Math.sign(bend);
+                const mx = (a.x + b.x) / 2 - dy / d * bend, my = (a.y + b.y) / 2 + dx / d * bend;
+                const [x1, y1] = edge(a, mx, my), [x2, y2] = edge(b, mx, my);
+                pic.append(svg('path', { d: `M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}`, fill: 'none', stroke: '#5f6368', 'stroke-width': 1.5, 'marker-end': 'url(#arrow)' }));
+                const t = 0.4, u = 1 - t;
+                badges.push([u * u * x1 + 2 * u * t * mx + t * t * x2, u * u * y1 + 2 * u * t * my + t * t * y2, i + 1]);
+            });
+            names.forEach(n => {
+                const p = at[n], unknown = /^[?？]$/.test(n);
+                pic.append(svg('rect', { x: p.x - p.w / 2, y: p.y - 16, width: p.w, height: 32, rx: 8, fill: n === '我' ? '#fde293' : '#fff', stroke: unknown ? '#dc3c3d' : '#5f6368', 'stroke-width': 1.5, 'stroke-dasharray': unknown ? '4 3' : 'none' }), svg('text', { x: p.x, y: p.y }, p.label));
+            });
+            badges.forEach(([x, y, n]) => pic.append(svg('circle', { cx: x, cy: y, r: 10, fill: '#174ea6', stroke: '#fff', 'stroke-width': 2 }), svg('text', { x, y, style: 'fill:#fff;font-size:12px' }, n)));
+            out.push(pic);
+        }
+        const list = make('ol', 'waits');
+        links.forEach(l => list.append(make('li', '', `${l.from} 等 ${l.to}` + (l.what ? `：${l.what}` : ''))));
+        out.push(list);
+        return out;
+    }
+
+    function renderCharts() {
+        const data = parseReply(reply), out = [];
+        const own = [['A 暖身準備', 'qa_a'], ['B 核心任務', 'qa_b'], ['C 成果交付', 'qa_c']].map(([name, id]) => {
+            const l = $(id).value.split('\n').filter(x => x.trim());
+            return [name, l.filter(x => /^\s*✓/.test(x)).length, l.length];
+        }).filter(x => x[2]);
+        if (own.length) out.push(make('h4', '', '這一則做到哪（照你打的勾）'), ...bars(own));
+        if (data.flow.length) out.push(...flowChart(data.flow));
+        if (data.people.length) out.push(...peopleChart(data.people));
+        $('chart-body').replaceChildren(...out);
+        $('charts').hidden = !out.length;
+    }
+
+    function readReply() {
+        const text = $('reply').value.trim(), b = $('read-reply');
+        if (!text) { flash(b, '先貼上 AI 的回覆'); return; }
+        if (text.includes('【AI 守則】')) { flash(b, '這是要給 AI 的，請貼它的回覆'); return; }
+        reply = text;
+        done = new Set();
+        $('reply').value = '';
+        refresh();
+        renderReply();
+        flash(b, '✅ 已經放到每一格下面');
+    }
 
     /* ---------- 畫面 ---------- */
 
@@ -476,16 +888,21 @@
         const text = build();
         $('final-result').value = text;
         autoGrow($('final-result'));
-        document.querySelectorAll('#copy-all, [data-ai]').forEach(b => { b.disabled = !text; });
+        $('copy-all').disabled = !text;
+        document.querySelectorAll('[data-ai]').forEach(b => {
+            const alone = b.dataset.ai === '陪我想' || (b.dataset.ai === '畫專案圖' && $('extra').value.trim());
+            b.disabled = !text && !alone;
+        });
         $('copy-status').disabled = !$('status').value.trim();
         const c = $('qa_c').value.split('\n').filter(l => l.trim());
         $('count').textContent = c.length ? `通過 ${c.filter(l => /^\s*✓/.test(l)).length}／${c.length}` : '';
+        renderCharts();
         try { localStorage.setItem(DRAFT, JSON.stringify(snapshot())); } catch (e) { /* 不能存草稿時，照樣可以用 */ }
     }
 
-    const snapshot = () => ({ loadedStatus, ...Object.fromEntries(FIELDS.map(f => [f, $(f).value])) });
-    function restore(d) { FIELDS.forEach(f => { $(f).value = d[f] || ''; }); loadedStatus = d.loadedStatus || ''; }
-    function remember() { undo = build() ? snapshot() : null; $('clear').textContent = undo ? '復原成剛才的內容' : '清空，換下一則'; }
+    const snapshot = () => ({ loadedStatus, reply, done: [...done], ...Object.fromEntries(FIELDS.map(f => [f, $(f).value])) });
+    function restore(d) { FIELDS.forEach(f => { $(f).value = d[f] || ''; }); loadedStatus = d.loadedStatus || ''; reply = d.reply || ''; done = new Set(d.done || []); renderReply(); }
+    function remember() { undo = build() || reply ? snapshot() : null; $('clear').textContent = undo ? '復原成剛才的內容' : '清空，換下一則'; }
     function forget() { if (undo) { undo = null; $('clear').textContent = '清空，換下一則'; } }
 
     function flash(btn, message) {
@@ -533,12 +950,19 @@
         refresh();
     }
 
+    // 每一格下面放一個位置，給 AI 的回饋
+    CELLS.forEach(([id]) => { const d = make('div', 'fb'); d.id = 'fb-' + id; $(id).after(d); });
+    const showRules = () => { $('rules-text').textContent = rules; };
+
     $('load').onclick = loadFromKeep;
+    $('read-reply').onclick = readReply;
+    $('copy-rules').onclick = e => copy(rules, e.currentTarget, '✅ 已複製');
+    $('extra').addEventListener('input', refresh);
     $('format-links').onclick = formatLinks;
     $('copy-status').onclick = e => copy($('status').value.trim(), e.currentTarget, '✅ 已複製');
     $('copy-all').onclick = e => copy(build(), e.currentTarget, '✅ 已複製，貼回 Keep 或雲端');
     document.querySelectorAll('[data-tick]').forEach(b => { b.onclick = () => tick(b.dataset.tick); });
-    document.querySelectorAll('[data-ai]').forEach(b => { b.onclick = () => copy(forAI(b.dataset.ai), b, '✅ 已複製，貼給 AI'); });
+    document.querySelectorAll('[data-ai]').forEach(b => { b.onclick = () => copy(forAI(b.dataset.ai), b, '✅ 已複製，去貼給 AI'); });
     $('clear').onclick = () => {
         if (undo) { restore(undo); forget(); }
         else { remember(); restore({}); }
@@ -552,12 +976,13 @@
         const d = JSON.parse(localStorage.getItem(DRAFT) || 'null');
         if (d) restore(d);
     } catch (e) { /* 草稿讀不到就從空白開始 */ }
+    showRules();
     refresh();
 
     // 放上網站後讀 GitHub 上最新的守則；讀不到就用頁面裡的這一份
     if (location.hostname === 'progress01.github.io') {
         fetch('https://raw.githubusercontent.com/progress01/my-keep-tool/main/ai-rules.md')
-            .then(r => r.ok ? r.text() : '').then(t => { if (t.trim()) rules = t.trim(); }).catch(() => {});
+            .then(r => r.ok ? r.text() : '').then(t => { if (t.includes('【填入】')) { rules = t.trim(); showRules(); } }).catch(() => {});
     }
 </script>
 
