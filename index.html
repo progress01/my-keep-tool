@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,6 +15,7 @@
             --setting-gray: #5f6368;
         }
 
+        html { color-scheme: light; }
         body {
             font-family: "Microsoft JhengHei", "Segoe UI", sans-serif;
             background-color: var(--bg-color);
@@ -40,6 +41,7 @@
             padding: 40px;
             border-radius: 12px;
             border-top: 6px solid var(--keep-yellow);
+            min-width: 0;
             box-shadow: 0 4px 15px rgba(0,0,0,0.05);
         }
 
@@ -153,15 +155,31 @@
         }
         .btn-load { background-color: var(--keep-yellow); color: #333; }
         .btn-gen { background-color: var(--keep-dark); color: white; }
+        .btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+        .btn:focus-visible, .btn-tiny:focus-visible, summary:focus-visible { outline: 3px solid var(--google-blue); outline-offset: 2px; }
+        .btn-ai { background-color: #fff; color: var(--keep-dark); border: 1px solid #bbb; }
+        .btn-plain { background: none; box-shadow: none; color: var(--setting-gray); font-weight: normal; }
         .btn:hover { opacity: 0.9; transform: translateY(-2px); }
 
+        .hint { margin: 0 0 8px; color: #5f6368; font-size: 0.9rem; line-height: 1.5; }
+        .ai-zone h3, .result-zone h3 { color: var(--keep-dark); }
+        .small-label { display: block; margin: 10px 0 4px; font-weight: bold; color: #444; }
+        .one-line { width: 100%; min-height: 48px; padding: 10px 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px; box-sizing: border-box; background: #fafafa; color: #333; }
+        .one-line:focus { border-color: var(--keep-yellow); background: #fff; outline: none; }
+        textarea { font-family: inherit; }
+        ::placeholder { color: #6f7378; opacity: 1; }
+        .load-zone ::placeholder { color: #b8bcc0; }
+        summary { min-height: 44px; line-height: 44px; cursor: pointer; color: var(--setting-gray); font-weight: bold; }
+        .section-title { gap: 10px; }
+        .section-title .count { font-size: 0.9rem; font-weight: normal; color: #5f6368; white-space: nowrap; }
+        .btn-tiny { min-height: 40px; white-space: nowrap; }
         .btn-tiny {
             background-color: var(--google-blue);
             color: white;
             border: none;
             border-radius: 4px;
             padding: 5px 10px;
-            font-size: 0.8rem;
+            font-size: 0.85rem;
             cursor: pointer;
             font-weight: bold;
         }
@@ -178,8 +196,13 @@
         @media (max-width: 900px) {
             .dashboard { flex-direction: column; padding: 10px; gap: 20px; }
             .editor-panel, .tools-panel { width: 100%; padding: 20px; box-sizing: border-box; }
-            .tools-panel { position: static; height: auto; order: 2; }
-            .editor-panel { order: 1; }
+            .dashboard { display: flex; }
+            .tools-panel { display: contents; }
+            .load-zone { order: 1; }
+            .editor-panel { order: 2; }
+            .ai-zone { order: 4; }
+            .result-zone { order: 3; }
+            .card { width: 100%; box-sizing: border-box; }
         }
     </style>
 </head>
@@ -188,237 +211,354 @@
 <div class="dashboard">
 
     <div class="editor-panel">
-        <h2>📝 防彈筆記 </h2>
-        
+        <h2>📝 防彈筆記</h2>
+
         <div class="section-wrapper">
-            <div class="section-title"> 狀態更新 </div>
-            <textarea id="status" class="input-box" placeholder="Ex: 9月資料已完成，正在補跑 10月..."></textarea>
+            <div class="section-title"><label for="status">狀態/下一步</label>
+                <button class="btn-tiny" type="button" id="copy-status">複製這段去回覆</button></div>
+            <textarea id="status" class="input-box" placeholder="現在到哪、下一步誰做什麼。有人問，也先寫在這裡"></textarea>
+        </div>
+
+        <div class="section-wrapper">
+            <div class="section-title"><label for="table">對應公司表</label></div>
+            <input id="table" class="one-line" type="text" placeholder="Trello 單號，或哪張表第幾列">
         </div>
 
         <div class="section-wrapper">
             <div class="section-title title-resource">
-                📚 專案資源庫 (Links)
-                <button class="btn-tiny" onclick="formatLinks()">✨ 整理連結 (智慧斷行)</button>
+                <label for="resources">📚 專案資源庫 (Links)</label>
+                <button class="btn-tiny" type="button" id="format-links">✨ 整理連結</button>
             </div>
-            <textarea id="resources" class="input-box resource-box" placeholder="貼上混亂的網址後，按上面的「整理」按鈕！"></textarea>
+            <textarea id="resources" class="input-box resource-box" placeholder="[名稱] 網址"></textarea>
         </div>
 
         <div class="section-wrapper">
-            <div class="section-title">📝 備註 / 防雷</div>
+            <div class="section-title"><label for="memo">📝 備註 / 防雷</label></div>
             <textarea id="memo" class="input-box"></textarea>
         </div>
 
         <div class="section-wrapper">
             <div class="section-title">🛡️ 目標與風險</div>
-            <textarea id="goal_risk" class="input-box" placeholder="第一行寫目標&#10;第二行寫風險"></textarea>
+            <label class="small-label" for="goal">目標</label>
+            <textarea id="goal" class="input-box" placeholder="誰需要、為什麼、怎樣算做好（最好能數）"></textarea>
+            <label class="small-label" for="risk">風險</label>
+            <textarea id="risk" class="input-box" placeholder="怕什麼、還缺什麼"></textarea>
+        </div>
+
+        <hr style="border:0; border-top:1px dashed #ddd; margin:30px 0;">
+        <p class="hint">一行一件。做完就把游標放在那一行，按「✓ 這行」。</p>
+
+        <div class="section-wrapper">
+            <div class="section-title"><label for="qa_a">A. 暖身準備</label>
+                <button class="btn-tiny" type="button" data-tick="qa_a">✓ 這行</button></div>
+            <textarea id="qa_a" class="input-box" placeholder="盤點：要先有哪些資料、人、決定"></textarea>
+        </div>
+        <div class="section-wrapper">
+            <div class="section-title"><label for="qa_b">B. 核心任務</label>
+                <button class="btn-tiny" type="button" data-tick="qa_b">✓ 這行</button></div>
+            <textarea id="qa_b" class="input-box" placeholder="步驟，想到就補"></textarea>
+        </div>
+        <div class="section-wrapper">
+            <div class="section-title"><label for="qa_c">C. 成果交付</label>
+                <span class="count" id="count" role="status"></span>
+                <button class="btn-tiny" type="button" data-tick="qa_c">✓ 這行</button></div>
+            <textarea id="qa_c" class="input-box" placeholder="交出去前要檢查的事&#10;例如：頁碼 → 看 68 頁，錯 0"></textarea>
+        </div>
+        <div class="section-wrapper">
+            <div class="section-title"><label for="qa_d">D. 經驗存檔</label></div>
+            <textarea id="qa_d" class="input-box" placeholder="這次的錯，以後注意什麼"></textarea>
         </div>
 
         <hr style="border:0; border-top:1px dashed #ddd; margin:30px 0;">
 
         <div class="section-wrapper">
-            <div class="section-title">A. 暖身準備 (Ready)</div>
-            <textarea id="qa_a" class="input-box"></textarea>
-        </div>
-        <div class="section-wrapper">
-            <div class="section-title">B. 核心任務 (Main)</div>
-            <textarea id="qa_b" class="input-box"></textarea>
-        </div>
-        <div class="section-wrapper">
-            <div class="section-title">C. 成果交付 (Delivery)</div>
-            <textarea id="qa_c" class="input-box"></textarea>
-        </div>
-        <div class="section-wrapper">
-            <div class="section-title">D. 經驗存檔 (Review)</div>
-            <textarea id="qa_d" class="input-box"></textarea>
-        </div>
-
-        <hr style="border:0; border-top:1px dashed #ddd; margin:30px 0;">
-
-        <div class="section-wrapper">
-            <div class="section-title title-tags">🏷️ 關鍵字 (Keywords)</div>
+            <div class="section-title title-tags"><label for="tags">🏷️ 關鍵字 (Keywords)</label></div>
             <textarea id="tags" class="input-box tag-box" placeholder="#每月1號 #公司專案"></textarea>
         </div>
 
-        <div class="section-wrapper">
-            <div class="section-title title-settings">⚙️ 設定檢查 (Settings)</div>
-            <div class="setting-hint-box">
-                提醒您：<br>
-                1. 🔴紅色(急) / 🟢綠色(穩)<br>
-                2. ⏰時間提醒 / 📍地點提醒<br>
-                3. 自動附上工具連結
-            </div>
-        </div>
+        <details id="history-box">
+            <summary>🕒 過程紀錄（換狀態時自動留下）</summary>
+            <textarea id="history" class="input-box" aria-label="過程紀錄"></textarea>
+        </details>
     </div>
 
     <div class="tools-panel">
         <div class="card load-zone">
-            <h3>📥 讀取舊進度</h3>
-            <textarea id="paste-area" placeholder="貼上 Keep 筆記..."></textarea>
-            <button class="btn btn-load" onclick="loadFromKeep()">🔄 解析並填入左側</button>
+            <h3><label for="paste-area">📥 讀取舊進度</label></h3>
+            <textarea id="paste-area" rows="3" placeholder="貼上 Keep 筆記，新的事就跳過"></textarea>
+            <button class="btn btn-load" type="button" id="load">🔄 解析並填入</button>
         </div>
         <div class="card result-zone">
-            <h3>📤 最終結果</h3>
+            <h3><label for="final-result">📤 最終結果</label></h3>
             <textarea id="final-result" readonly></textarea>
-            <button class="btn btn-gen" onclick="copyResult()">✨ 全選並複製</button>
+            <button class="btn btn-gen" type="button" id="copy-all">✨ 全選並複製</button>
+            <button class="btn btn-plain" type="button" id="clear">清空，換下一則</button>
+        </div>
+        <div class="card ai-zone">
+            <h3>🤖 請 AI 看一次（不用也可以）</h3>
+            <p class="hint">會複製筆記和守則，貼給任何 AI 都行。先拿掉不能外流的內容。</p>
+            <button class="btn btn-ai" type="button" data-ai="看我漏什麼">看我漏什麼</button>
+            <button class="btn btn-ai" type="button" data-ai="交出去前檢查">交出去前檢查</button>
         </div>
     </div>
 
 </div>
 
+<script type="text/plain" id="rules">
+# AI 守則
+
+給任何 AI 讀。筆記是我自己寫的，你只負責**補充**：看我漏了什麼、幫我檢查。
+
+## 一定要守
+
+1. **不要改寫我的句子。** 保留我的原話和順序，也不要整篇重寫。
+2. **判斷是我的。** 目的、先後、對外答應什麼，由我決定。你可以列選項，不要替我選。
+3. **沒寫的不要猜。** 你想補的，每一條前面都標【建議】。
+4. **一次最多問三題。** 先問會改變做法的。
+5. **沒有真的看過，就寫「沒查」。** 不能寫通過，也不能說完成。
+6. **不要多加欄位。** 空著的地方不一定要填，只提醒真的會出事的。
+7. **看到姓名、帳號、電話、未公開的資料，先提醒我拿掉。**
+8. **用白話寫，短一點。** 沒有背景的同事也要看得懂。
+
+## 筆記每一格在說什麼
+
+| 格子 | 意思 |
+|---|---|
+| 狀態/下一步 | 現在到哪、下一步誰做什麼。有人問的時候，也在這裡寫回覆 |
+| 對應公司表 | Trello 單號，或哪張表第幾列 |
+| 目標 | 誰需要、為什麼、怎樣算做好（最好能數） |
+| 風險 | 怕什麼、還缺什麼 |
+| A 暖身準備 | 盤點：要先有哪些資料、人、決定 |
+| B 核心任務 | 步驟，照順序 |
+| C 成果交付 | 交出去前要檢查的事。寫法是「檢查什麼 → 看了什麼、結果」 |
+| D 經驗存檔 | 這次的錯，以後注意什麼 |
+
+## 我說「看我漏什麼」
+
+1. 先用一句話說你理解這件事是什麼，讓我確認你沒看錯。
+2. 問最多三題。每題說明：不知道的話，會在哪一步出事。
+3. 列出建議補的，標【建議】和要放哪一格，最多五條。
+4. 如果這一則其實是好幾件事，告訴我，不要自己拆。
+
+## 我說「交出去前檢查」
+
+1. 逐條看 C。每條寫：看了哪裡、結果，例如「對過 12 個，錯 0 個」。
+2. 結果只有三種：通過、沒過、沒查。
+3. 最後寫「通過幾條／共幾條」。有一條沒過，就建議先不要交。
+4. C 裡有「清楚、完整、適當」這種每個人標準不同的詞，幫我改成能數或能回答是不是的，標【建議】。
+5. 抓到錯，寫成一句給 D，標【建議】。
+
+## 我給你好幾則，說「畫圖」
+
+1. 畫兩張：事情的先後和卡住的地方；誰做、誰決定、誰在等誰。
+2. 只畫筆記裡有的，缺的畫成「？」。
+3. 圖後面寫三句：卡在哪、我漏看什麼、該先問誰。
+4. 好幾則都有的步驟或同樣的錯，指出來。
+</script>
 <script>
-    document.querySelectorAll('textarea').forEach(el => {
-        el.addEventListener('input', function() { autoGrow(this); generate(); });
-    });
-    function autoGrow(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
-    function triggerResizeAll() { document.querySelectorAll('.input-box').forEach(autoGrow); }
+    const $ = id => document.getElementById(id);
+    const FIELDS = ['status', 'table', 'resources', 'memo', 'goal', 'risk', 'qa_a', 'qa_b', 'qa_c', 'qa_d', 'tags', 'history'];
+    const DRAFT = 'my-keep-tool.draft';
+    let loadedStatus = '';   // 讀進來時的狀態，改掉後自動留到過程紀錄
+    let undo = null;
+
+    /* ---------- 讀取 ---------- */
+
+    // 每一格的標題。冒號全形半形、前後空格都認得。
+    const HEADERS = [
+        ['status', /^\s*[•·]?\s*狀態\s*\/\s*下一步\s*[：:]\s*(.*)$/],
+        ['table', /^\s*[•·]?\s*對應公司表\s*[：:]\s*(.*)$/],
+        ['resources', /^\s*[•·]?\s*資源庫\s*[：:]\s*(.*)$/],
+        ['memo', /^\s*[•·]?\s*備註\s*\/\s*防雷\s*[：:]\s*(.*)$/],
+        ['goal', /^\s*1\.\s*目標\s*[：:]\s*(.*)$/],
+        ['risk', /^\s*2\.\s*風險\s*[：:]\s*(?:⚠️)?\s*(.*)$/],
+        ['qa_a', /^\s*A\.\s*暖身準備()\s*$/],
+        ['qa_b', /^\s*B\.\s*核心任務()\s*$/],
+        ['qa_c', /^\s*C\.\s*成果交付()\s*$/],
+        ['qa_d', /^\s*D\.\s*經驗存檔()\s*$/],
+        ['tags', /^\s*🏷️\s*關鍵字\s*[：:]\s*(.*)$/],
+        ['settings', /^\s*⚙️\s*設定檢查()\s*$/],
+        ['history', /^\s*🕒\s*過程紀錄()\s*$/]
+    ];
+    const SKIP = /^\s*(-{3,}|```.*|(?:📝)?\s*專案進度|🛡️\s*任務核心|✅\s*執行清單.*|💬\s*與未來的自己對話)\s*$/;
+    // 舊版自動塞的範例文字，不是自己寫的
+    const FILLER = {
+        status: ['（更新中）'], resources: ['（請貼上 SOP 與連結）'], memo: ['無'],
+        goal: ['確保無誤', '（未設定）'], risk: ['時間緊迫', '（未設定）'],
+        qa_a: ['準備到位'], qa_b: ['核心產出'], qa_c: ['交付驗收'], qa_d: ['經驗紀錄'], tags: ['#通用']
+    };
+    const OLD_SETTING = /🔴紅色\(急\)|⏰時間提醒|編輯本筆記：/;
+
+    function parse(raw) {
+        const out = Object.fromEntries(FIELDS.map(f => [f, []]));
+        let at = 'memo';                       // 認不得的字都放備註，不丟掉
+        for (const line of raw.replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').replace(/\*\*/g, '').split('\n')) {
+            const h = HEADERS.map(([f, re]) => [f, line.match(re)]).find(x => x[1]);
+            if (h) {
+                at = h[0];
+                if (h[1][1].trim() && at !== 'settings') out[at].push(h[1][1]);
+            } else if (SKIP.test(line)) {
+                if (at !== 'history') at = 'memo';
+            } else if (at === 'settings') {
+                if (line.trim() && !OLD_SETTING.test(line)) out.memo.push(line);
+            } else out[at].push(line);
+        }
+        for (const f of FIELDS) {
+            let lines = out[f];
+            if (f.startsWith('qa_')) {
+                lines = lines.map(l => {
+                    const m = l.match(/^\s*[•·-]?\s*(?:\[([ xXvV✓]?)\])?\s*(.*)$/);
+                    return m[2] ? (m[1] && m[1] !== ' ' ? '✓ ' : '') + m[2].trim() : '';
+                }).filter(Boolean);
+            }
+            let text = lines.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+|\s+$/g, '');
+            if ((FILLER[f] || []).includes(text.trim())) text = '';
+            out[f] = text;
+        }
+        return out;
+    }
+
+    function loadFromKeep() {
+        const text = $('paste-area').value;
+        if (!text.trim()) { flash($('load'), '先貼上筆記'); return; }
+        remember();
+        const p = parse(text);
+        FIELDS.forEach(f => { $(f).value = p[f]; });
+        loadedStatus = p.status;
+        $('paste-area').value = '';
+        refresh();
+        flash($('load'), '✅ 已填入');
+        document.querySelector('.editor-panel').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+
+    /* ---------- 產生 ---------- */
+
+    function historyText() {
+        const old = $('history').value.trim();
+        if (!loadedStatus.trim() || $('status').value.trim() === loadedStatus.trim()) return old;
+        const d = new Date();
+        return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} 之前：${loadedStatus.trim()}` + (old ? '\n' + old : '');
+    }
+
+    function build() {
+        const v = Object.fromEntries(FIELDS.map(f => [f, $(f).value.trim()]));
+        const lines = t => t.split('\n').map(l => l.trim()).filter(Boolean);
+        const todo = t => lines(t).map(l => /^✓\s*/.test(l) ? `    • [x] ${l.replace(/^✓\s*/, '')}` : `    • [ ] ${l}`).join('\n');
+        const part = (title, text) => text ? title + text : '';
+        const block = (sep, list) => list.filter(Boolean).join(sep);
+
+        const top = block('\n', [
+            part('• 狀態/下一步：', v.status), part('• 對應公司表：', v.table),
+            part('• 資源庫：\n', v.resources), part('• 備註/防雷：', v.memo)]);
+        const core = block('\n', [part('1. 目標：', v.goal), part('2. 風險：⚠️ ', v.risk)]);
+        const list = block('\n\n', [
+            part('A. 暖身準備\n', todo(v.qa_a)), part('B. 核心任務\n', todo(v.qa_b)), part('C. 成果交付\n', todo(v.qa_c)),
+            part('D. 經驗存檔\n', lines(v.qa_d).map(l => `    • ${l.replace(/^✓\s*/, '')}`).join('\n'))]);
+        // 沒寫的格子不會出現，也不會塞範例文字
+        return block('\n\n---\n\n', [
+            top, part('🛡️ 任務核心\n', core), part('✅ 執行清單 (ABCD)\n\n', list),
+            block('\n\n', [part('🏷️ 關鍵字：\n', v.tags), part('🕒 過程紀錄\n', historyText())])]);
+    }
+
+    /* ---------- 給 AI ---------- */
+
+    let rules = $('rules').textContent.trim();
+    const forAI = what => `請照下面的「AI 守則」，幫我做「${what}」。\n\n【我的筆記】\n${build()}`
+        + (what === '交出去前檢查' ? '\n\n要交出去的東西我會附在後面。沒有附的話，請先跟我要。' : '')
+        + `\n\n【AI 守則】\n${rules}`;
+
+    /* ---------- 畫面 ---------- */
+
+    function autoGrow(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 4 + 'px'; }
+
+    function refresh() {
+        document.querySelectorAll('textarea.input-box').forEach(el => { if (el.offsetParent) autoGrow(el); });
+        const text = build();
+        $('final-result').value = text;
+        autoGrow($('final-result'));
+        document.querySelectorAll('#copy-all, [data-ai]').forEach(b => { b.disabled = !text; });
+        $('copy-status').disabled = !$('status').value.trim();
+        const c = $('qa_c').value.split('\n').filter(l => l.trim());
+        $('count').textContent = c.length ? `通過 ${c.filter(l => /^\s*✓/.test(l)).length}／${c.length}` : '';
+        try { localStorage.setItem(DRAFT, JSON.stringify(snapshot())); } catch (e) { /* 不能存草稿時，照樣可以用 */ }
+    }
+
+    const snapshot = () => ({ loadedStatus, ...Object.fromEntries(FIELDS.map(f => [f, $(f).value])) });
+    function restore(d) { FIELDS.forEach(f => { $(f).value = d[f] || ''; }); loadedStatus = d.loadedStatus || ''; }
+    function remember() { undo = build() ? snapshot() : null; $('clear').textContent = undo ? '復原成剛才的內容' : '清空，換下一則'; }
+    function forget() { if (undo) { undo = null; $('clear').textContent = '清空，換下一則'; } }
+
+    function flash(btn, message) {
+        if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+        btn.textContent = message;
+        clearTimeout(btn.timer);
+        btn.timer = setTimeout(() => { btn.textContent = btn.dataset.label; }, 2000);
+    }
+
+    async function copy(text, btn, message) {
+        let ok = false;
+        try { await navigator.clipboard.writeText(text); ok = true; }
+        catch (e) {
+            const t = document.createElement('textarea');
+            t.value = text;
+            t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+            document.body.append(t);
+            t.select();
+            t.setSelectionRange(0, text.length);
+            try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+            t.remove();
+            btn.focus();
+        }
+        flash(btn, ok ? message : '沒有複製成功，再按一次');
+    }
+
+    function tick(id) {
+        const el = $(id), pos = el.selectionStart;
+        const start = el.value.lastIndexOf('\n', pos - 1) + 1;
+        let end = el.value.indexOf('\n', pos);
+        if (end < 0) end = el.value.length;
+        const line = el.value.slice(start, end);
+        if (!line.trim()) return;
+        const now = /^\s*✓\s*/.test(line) ? line.replace(/^\s*✓\s*/, '') : '✓ ' + line;
+        el.value = el.value.slice(0, start) + now + el.value.slice(end);
+        el.focus();
+        el.setSelectionRange(start + now.length, start + now.length);
+        forget();
+        refresh();
+    }
 
     function formatLinks() {
-        const box = document.getElementById('resources');
-        let text = box.value;
-        text = text.replace(/([^\n])(\[)/g, '$1\n$2');
-        text = text.replace(/([^\n])(https?:\/\/)/g, '$1\n$2');
-        box.value = text;
-        autoGrow(box);
-        generate();
+        const box = $('resources');
+        box.value = box.value.replace(/([^\n])(\[)/g, '$1\n$2').replace(/([^\n])(https?:\/\/)/g, '$1\n$2');
+        refresh();
     }
 
-    // --- V20 核心：智慧截斷邏輯 ---
-    function loadFromKeep() {
-        const text = document.getElementById('paste-area').value;
-        if (!text.trim()) { alert("請先貼上內容！"); return; }
-        
-        // 增強版提取函數 (支援排除關鍵字)
-        function extract(start, end, excludeList = []) {
-            const sIdx = text.indexOf(start);
-            if (sIdx === -1) return "";
-            
-            let content = "";
-            let subText = text.substring(sIdx + start.length); // 先抓起點之後的所有內容
-            
-            // 找出最近的結束點 (可能是 end 標記，也可能是其他欄位的標題)
-            let minEndIdx = subText.length;
-            
-            if (end && subText.indexOf(end) !== -1) {
-                minEndIdx = Math.min(minEndIdx, subText.indexOf(end));
-            }
-            
-            // *關鍵修正*：檢查是否撞到其他欄位的標題 (防止吃掉後面的內容)
-            if (excludeList.length > 0) {
-                excludeList.forEach(marker => {
-                    const markerIdx = subText.indexOf(marker);
-                    if (markerIdx !== -1) {
-                        minEndIdx = Math.min(minEndIdx, markerIdx);
-                    }
-                });
-            }
+    $('load').onclick = loadFromKeep;
+    $('format-links').onclick = formatLinks;
+    $('copy-status').onclick = e => copy($('status').value.trim(), e.currentTarget, '✅ 已複製');
+    $('copy-all').onclick = e => copy(build(), e.currentTarget, '✅ 已複製，貼回 Keep 或雲端');
+    document.querySelectorAll('[data-tick]').forEach(b => { b.onclick = () => tick(b.dataset.tick); });
+    document.querySelectorAll('[data-ai]').forEach(b => { b.onclick = () => copy(forAI(b.dataset.ai), b, '✅ 已複製，貼給 AI'); });
+    $('clear').onclick = () => {
+        if (undo) { restore(undo); forget(); }
+        else { remember(); restore({}); }
+        refresh();
+    };
+    FIELDS.forEach(f => $(f).addEventListener('input', () => { forget(); refresh(); }));
+    $('history-box').addEventListener('toggle', refresh);
+    addEventListener('resize', refresh);
 
-            return subText.substring(0, minEndIdx).trim();
-        }
+    try {
+        const d = JSON.parse(localStorage.getItem(DRAFT) || 'null');
+        if (d) restore(d);
+    } catch (e) { /* 草稿讀不到就從空白開始 */ }
+    refresh();
 
-        function clean(txt) {
-            return txt.split('\n').map(l => l.replace(/^[\s\t]*[•-]\s*\[.?\]\s*/, '').trim()).filter(l=>l.length>0).join('\n');
-        }
-
-        document.getElementById('status').value = extract("• 狀態/下一步：", "• 資源庫：");
-        
-        // 資源庫：防止吃到備註
-        document.getElementById('resources').value = extract("• 資源庫：", "• 備註/防雷：");
-        
-        // 備註：*防止吃到目標或分隔線* (這就是你遇到的問題)
-        // 我們告訴它：如果看到 "---" OR "🛡️ 任務核心" OR "1. 目標"，都要停下來
-        document.getElementById('memo').value = extract("• 備註/防雷：", "---", ["🛡️ 任務核心", "1. 目標"]);
-        
-        const goal = extract("1. 目標：", "2. 風險：");
-        const risk = extract("2. 風險：", "---", ["✅ 執行清單", "A. 暖身準備"]);
-        document.getElementById('goal_risk').value = "目標：" + goal + "\n風險：" + risk.replace("⚠️ ", "");
-
-        document.getElementById('qa_a').value = clean(extract("A. 暖身準備", "B. 核心任務"));
-        document.getElementById('qa_b').value = clean(extract("B. 核心任務", "C. 成果交付"));
-        document.getElementById('qa_c').value = clean(extract("C. 成果交付", "D. 經驗存檔"));
-        document.getElementById('qa_d').value = clean(extract("D. 經驗存檔", "🏷️ 關鍵字："));
-        
-        document.getElementById('tags').value = extract("🏷️ 關鍵字：", "⚙️ 設定檢查");
-
-        triggerResizeAll(); 
-        generate(); 
-        document.querySelector('.editor-panel').scrollIntoView({ behavior: 'smooth' });
+    // 放上網站後讀 GitHub 上最新的守則；讀不到就用頁面裡的這一份
+    if (location.hostname === 'progress01.github.io') {
+        fetch('https://raw.githubusercontent.com/progress01/my-keep-tool/main/ai-rules.md')
+            .then(r => r.ok ? r.text() : '').then(t => { if (t.trim()) rules = t.trim(); }).catch(() => {});
     }
-
-    function generate() {
-        const s = document.getElementById('status').value || "（更新中）";
-        const res = document.getElementById('resources').value || "（請貼上 SOP 與連結）"; 
-        const m = document.getElementById('memo').value || "無";
-        const gr = document.getElementById('goal_risk').value || "目標：確保無誤\n風險：時間緊迫";
-        const tags = document.getElementById('tags').value || "#通用"; 
-        
-        const currentUrl = window.location.href;
-
-        function fmt(val, def) {
-            if (!val.trim()) return `    • [ ] ${def}`;
-            return val.split('\n').map(l => {
-                if(!l.trim()) return "";
-                return (l.includes("[ ]") || l.includes("[x]")) ? `    • ${l.trim()}` : `    • [ ] ${l.trim()}`;
-            }).join('\n');
-        }
-
-        let g = "（未設定）", r = "（未設定）";
-        const grLines = gr.split('\n');
-        if(grLines[0]) g = grLines[0].replace("目標：", "");
-        if(grLines[1]) r = grLines[1].replace("風險：", "");
-
-        const t = ` 專案進度
-• 狀態/下一步： ${s}
-• 資源庫：
-${res}
-• 備註/防雷： ${m}
-
----
-
-🛡️ 任務核心
-1. 目標： ${g}
-2. 風險： ⚠️ ${r}
-
----
-
-✅ 執行清單 (ABCD)
-
-A. 暖身準備
-${fmt(document.getElementById('qa_a').value, "準備到位")}
-
-B. 核心任務
-${fmt(document.getElementById('qa_b').value, "核心產出")}
-
-C. 成果交付
-${fmt(document.getElementById('qa_c').value, "交付驗收")}
-
-D. 經驗存檔
-${fmt(document.getElementById('qa_d').value, "經驗紀錄")}
-
-🏷️ 關鍵字：
-${tags}
-
-⚙️ 設定檢查
-    • [ ] 🔴紅色(急) / 🟢綠色(穩)
-    • [ ] ⏰時間提醒 / 📍地點提醒
-    • [ ] 編輯本筆記： ${currentUrl}
-`;
-        document.getElementById('final-result').value = t;
-    }
-
-    function copyResult() {
-        generate();
-        const res = document.getElementById('final-result');
-        res.select();
-        res.setSelectionRange(0, 99999);
-        document.execCommand("copy");
-        
-        const btn = document.querySelector('.btn-gen');
-        const org = btn.innerText;
-        btn.innerText = "✅ 已複製！";
-        setTimeout(() => btn.innerText = org, 1500);
-    }
-    
-    generate();
 </script>
 
 </body>
